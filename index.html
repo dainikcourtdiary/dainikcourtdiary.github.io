@@ -32,6 +32,8 @@
     .auth-tab { flex: 1; padding: 10px; border: none; background: #f8fafc; font-weight: 700; cursor: pointer; color: var(--muted); }
     .auth-tab.active { background: var(--navy); color: #fff; }
     .msg-err { background: var(--red-soft); color: var(--red); padding: 8px 10px; border-radius: 6px; font-size: 12px; margin-bottom: 10px; }
+    .msg-ok { background: #dcfce7; color: #166534; padding: 8px 10px; border-radius: 6px; font-size: 12px; margin-bottom: 10px; }
+    .link-btn { background: none; border: none; color: var(--navy); font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline; margin-top: 8px; display: inline-block; }
 
     /* Header */
     header { background: var(--navy); color: #fff; position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
@@ -91,9 +93,8 @@
     .court-name { font-size: 14px; font-weight: 800; }
     .court-count { background: var(--yellow); color: var(--navy); font-size: 11px; font-weight: 800; padding: 2px 9px; border-radius: 99px; }
 
-    .case-item { padding: 12px; border-bottom: 1px solid #e2e8f0; border-left: 4px solid transparent; }
+    .case-item { padding: 12px; border-bottom: 1px solid #e2e8f0; }
     .case-item:last-child { border-bottom: none; }
-    .case-item.ti-case { border-left-color: var(--red); background: #fffbfb; }
     .case-item.basta-done { opacity: 0.72; background: #f8fafc; }
 
     .case-hdr-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 3px; }
@@ -148,9 +149,7 @@
     .day-btn { padding: 8px 2px; font-size: 12px; font-weight: 800; border: 1px solid var(--border); background: #fff; border-radius: 6px; cursor: pointer; color: var(--text); text-align: center; }
     .day-btn.active { background: var(--navy); color: var(--yellow); border-color: var(--navy); }
     .day-btn:disabled { cursor: not-allowed; }
-    .preset-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
     .preset-btn { font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: 99px; border: 1px solid #93c5fd; background: #fff; color: #1d4ed8; cursor: pointer; }
-    .preset-btn:disabled { cursor: not-allowed; opacity: 0.5; }
 
     .date-hint { font-size: 11px; font-weight: 700; margin-top: 4px; padding: 5px 8px; border-radius: 5px; }
     .date-hint.ok { background: #dcfce7; color: #166534; }
@@ -158,6 +157,7 @@
 
     .loc-box { background: #fefce8; border: 1px solid #fde047; border-radius: 8px; padding: 10px; margin-bottom: 11px; }
     .os-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 11px; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 700; padding: 7px 9px; background: #f8fafc; border: 1px solid var(--border); border-radius: 7px; margin-bottom: 6px; cursor: pointer; }
     .modal-foot { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; margin-top: 12px; position: sticky; bottom: 0; background: #fff; padding-top: 8px; border-top: 1px solid var(--border); }
 
     .hist-item { border-left: 3px solid var(--navy); padding: 8px 10px; margin-bottom: 8px; background: #f8fafc; border-radius: 0 6px 6px 0; font-size: 12px; cursor: pointer; }
@@ -195,11 +195,13 @@
       <button class="auth-tab" id="tabSignup" onclick="switchAuthTab('signup')">New Chamber</button>
     </div>
     <div id="authErr" class="msg-err hidden"></div>
+    <div id="authOk" class="msg-ok hidden"></div>
 
     <form id="loginForm" onsubmit="handleLogin(event)">
       <div class="field"><label>Mobile Number (10 digits)</label><input type="tel" id="loginPhone" maxlength="10" placeholder="9876543210" required /></div>
       <div class="field"><label>Password</label><input type="password" id="loginPass" placeholder="Enter password" required /></div>
       <button type="submit" class="btn btn-navy" style="width:100%" id="loginBtn">Login to Diary</button>
+      <div style="text-align:center;"><button type="button" class="link-btn" onclick="openForgotModal()">Forgot Password?</button></div>
     </form>
 
     <form id="signupForm" class="hidden" onsubmit="handleSignup(event)">
@@ -213,6 +215,23 @@
       </div>
       <button type="submit" class="btn btn-navy" style="width:100%" id="signupBtn">Create Free Account</button>
     </form>
+  </div>
+</div>
+
+<!-- FORGOT PASSWORD MODAL -->
+<div id="forgotModal" class="modal-bg hidden">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-hdr">
+      <h3>🔑 Forgot Password / Reset</h3>
+      <button class="x-btn" onclick="closeModal('forgotModal')">&times;</button>
+    </div>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+      अपना 10-अंकों का मोबाइल नंबर और Chamber Admin PIN डालें। यदि Admin PIN सही होगा तो आप नया पासवर्ड सेट कर पाएंगे।
+    </p>
+    <div class="field"><label>Mobile Number (10 digits)</label><input type="tel" id="fpPhone" maxlength="10" placeholder="9876543210" /></div>
+    <div class="field"><label>Admin PIN (4 digits)</label><input type="password" id="fpPin" maxlength="4" placeholder="1234" /></div>
+    <div class="field"><label>New Password (min 6 chars)</label><input type="password" id="fpNewPass" minlength="6" placeholder="नया पासवर्ड" /></div>
+    <button type="button" class="btn btn-navy" style="width:100%;" id="fpBtn" onclick="handleResetPassword()">Password Reset Request</button>
   </div>
 </div>
 
@@ -259,8 +278,8 @@
           <button class="btn btn-green" onclick="shareCourtWiseWhatsApp()">💬 कोर्ट-वाइज़ WhatsApp</button>
           <button class="btn btn-gray" onclick="printCauseList()" title="Print Cause List">🖨️</button>
         </div>
-        <div class="sub-action-row">
-          <button class="btn btn-purple btn-sm" onclick="openBulkShiftModal()">⏩ बल्क तारीख आगे बढ़ाएं</button>
+        <div class="sub-action-row" id="adminExtrasRow">
+          <button class="btn btn-purple btn-sm hidden" id="bulkShiftBtn" onclick="openBulkShiftModal()">⏩ बल्क तारीख आगे बढ़ाएं</button>
           <button class="btn btn-gray btn-sm" onclick="openRangeStatsModal()">📊 तारीख रेंज गिनती</button>
         </div>
         <button class="btn-holiday" id="holidayBtn" onclick="toggleHoliday()">🚫 इस दिन कोर्ट अवकाश (Holiday) घोषित करें</button>
@@ -280,7 +299,7 @@
             <button class="q-chip" id="sumFilterAll" onclick="setSummaryMode('all')">सभी</button>
             <button class="q-chip" id="sumFilterTI" onclick="setSummaryMode('ti')">🔴 TI</button>
             <button class="q-chip" id="sumFilterDraft" onclick="setSummaryMode('draft')">✍️ लिखवाना</button>
-            <button class="q-chip" onclick="copySummaryText()">📋 कॉपी</button>
+            <button class="q-chip hidden" id="sumCopyBtn" onclick="copySummaryText()">📋 कॉपी</button>
           </div>
         </div>
         <div id="summaryItems"></div>
@@ -407,18 +426,15 @@
         </div>
       </div>
 
-      <div class="row-2">
-        <div class="field">
-          <label>मुकदमे का प्रकार (Case Type)</label>
-          <select id="fCaseType">
-            <option value="">-- चुनें --</option>
-            <option value="दीवानी (Civil)">दीवानी (Civil)</option>
-            <option value="फौजदारी (Criminal)">फौजदारी (Criminal)</option>
-            <option value="मोटर दुर्घटना (MACT)">मोटर दुर्घटना (MACT)</option>
-            <option value="पारिवारिक / अन्य">पारिवारिक / अन्य</option>
-          </select>
-        </div>
-        <div class="field"><label>केस की पहली तारीख (Filing Date)</label><input type="date" id="fFilingDate" /></div>
+      <div class="field">
+        <label>मुकदमे का प्रकार (Case Type)</label>
+        <select id="fCaseType">
+          <option value="">-- चुनें --</option>
+          <option value="दीवानी (Civil)">दीवानी (Civil)</option>
+          <option value="फौजदारी (Criminal)">फौजदारी (Criminal)</option>
+          <option value="मोटर दुर्घटना (MACT)">मोटर दुर्घटना (MACT)</option>
+          <option value="पारिवारिक / अन्य">पारिवारिक / अन्य</option>
+        </select>
       </div>
 
       <div class="field">
@@ -426,39 +442,34 @@
         <input type="text" id="fParty" placeholder="मुरारी बनाम ओम प्रकाश" required />
       </div>
 
-      <div class="row-2">
-        <div class="field"><label>विपक्षी वकील (Opposite Counsel)</label><input type="text" id="fOppCounsel" placeholder="नाम" /></div>
-        <div class="field"><label>विपक्षी वकील मोबाइल</label><input type="tel" id="fOppPhone" maxlength="12" placeholder="मोबाइल नंबर" /></div>
-      </div>
-
-      <div class="row-2">
-        <div class="field"><label>गवाह (Witness) का नाम</label><input type="text" id="fWitnessName" placeholder="गवाह का नाम" /></div>
-        <div class="field"><label>गवाह मोबाइल नंबर</label><input type="tel" id="fWitnessPhone" maxlength="12" placeholder="मोबाइल नंबर" /></div>
+      <div id="oppWitnessSection" class="hidden">
+        <div class="row-2">
+          <div class="field"><label>विपक्षी वकील (Opposite Counsel)</label><input type="text" id="fOppCounsel" placeholder="नाम" /></div>
+          <div class="field"><label>विपक्षी वकील मोबाइल</label><input type="tel" id="fOppPhone" maxlength="12" placeholder="मोबाइल नंबर" /></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>गवाह (Witness) का नाम</label><input type="text" id="fWitnessName" placeholder="गवाह का नाम" /></div>
+          <div class="field"><label>गवाह मोबाइल नंबर</label><input type="tel" id="fWitnessPhone" maxlength="12" placeholder="मोबाइल नंबर" /></div>
+        </div>
       </div>
 
       <div class="field">
-        <label>विशेष TI स्टेटस</label>
-        <label class="ti-box"><input type="checkbox" id="fTI" style="width:auto;" /> TI (किनारे हाईलाइट करें)</label>
+        <label class="ti-box"><input type="checkbox" id="fTI" style="width:auto;" /> TI</label>
       </div>
 
-      <!-- FIXED DAY AUTHORITY -->
-      <div class="day-box" id="dayBox">
+      <!-- FIXED DAY AUTHORITY (Admin Master Toggle) -->
+      <div class="day-box hidden" id="dayBox">
         <div style="font-size:12px; font-weight:800; color:#1e40af;">
           📌 तय दिन / तारीख का नियम <span style="color:var(--red); font-weight:600;">(केवल Admin के अधिकार में)</span>
         </div>
         <div class="day-grid" id="dayBtns"></div>
-        <div class="preset-row">
-          <button type="button" class="preset-btn" onclick="applyDayPreset([1,2,6])">सोम / मंगल / शनि</button>
-          <button type="button" class="preset-btn" onclick="applyDayPreset([3,4,5])">बुध / गुरु / शुक्र</button>
-          <button type="button" class="preset-btn" onclick="applyDayPreset([])">सभी दिन (कोई पाबंदी नहीं)</button>
-        </div>
-        <div id="dayPreview" style="font-size:11px; font-weight:700; color:#1e3a8a; margin-top:5px;">चयनित: सभी दिन</div>
+        <div id="dayPreview" style="font-size:11px; font-weight:700; color:#1e3a8a; margin-top:5px;">चयनित: कोई नहीं</div>
       </div>
 
       <div class="field">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
           <label style="color:var(--green); margin:0;">अगली तिथि (Next Date — पुरानी व नई दोनों तारीख में दिखेगा)</label>
-          <button type="button" class="preset-btn" id="autoJumpBtn" onclick="jumpToNextFixedDay()">⏭ अगला तय दिन</button>
+          <button type="button" class="preset-btn hidden" id="autoJumpBtn" onclick="jumpToNextFixedDay()">⏭ अगला तय दिन</button>
         </div>
         <div class="date-clear-row">
           <input type="date" id="fNextDate" onchange="onNextDateChange()" />
@@ -640,7 +651,7 @@
       <button class="x-btn" onclick="closeModal('roleModal')">&times;</button>
     </div>
     <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
-      <b>Admin:</b> पूरा एक्सेस (चेंबर एडिट, तय दिन, गोपनीय नोट, डिलीट, ऑर्डर शीट Approval)<br/>
+      <b>Admin:</b> पूरा एक्सेस (चेंबर एडिट, फीचर स्विच, गोपनीय नोट, डिलीट, ऑर्डर शीट Approval)<br/>
       <b>Member:</b> नया केस, तारीख बढ़ाना, WhatsApp, प्रिंट
     </p>
     <div class="field">
@@ -657,7 +668,7 @@
 
 <!-- SETTINGS MODAL -->
 <div id="settingsModal" class="modal-bg hidden">
-  <div class="modal" style="max-width:420px;">
+  <div class="modal" style="max-width:440px;">
     <div class="modal-hdr">
       <h3>⚙️ चेंबर सेटिंग्स</h3>
       <button class="x-btn" onclick="closeModal('settingsModal')">&times;</button>
@@ -669,10 +680,16 @@
         <div class="field"><label>Admin PIN</label><input type="tel" id="setSeniorPin" maxlength="4" /></div>
         <div class="field"><label>Member PIN</label><input type="tel" id="setJuniorPin" maxlength="4" /></div>
       </div>
-      <label style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:700; background:#eff6ff; border:1px solid #bfdbfe; padding:8px; border-radius:6px; margin-bottom:10px; cursor:pointer;">
-        <input type="checkbox" id="setStrictDayLock" /> Member को तय दिन के अलावा तारीख लगाने से रोकें
-      </label>
-      <button class="btn btn-navy" style="width:100%; margin-bottom:12px;" onclick="saveSettings()">सेटिंग्स सेव करें</button>
+
+      <div style="font-size:12px; font-weight:800; color:var(--navy); margin-bottom:6px;">🎛️ Admin फीचर कंट्रोल (डिफ़ॉल्ट बंद — ज़रूरत पर चालू करें):</div>
+      <label class="toggle-row"><span>दिन का नाम दिखाएं</span><input type="checkbox" id="optShowDayName" /></label>
+      <label class="toggle-row"><span>इतिहास व कॉपी बटन दिखाएं</span><input type="checkbox" id="optShowHistoryCopy" /></label>
+      <label class="toggle-row"><span>बल्क तारीख (Bulk Shift) दिखाएं</span><input type="checkbox" id="optShowBulkShift" /></label>
+      <label class="toggle-row"><span>विपक्षी वकील व गवाह फ़ील्ड दिखाएं</span><input type="checkbox" id="optShowOppWitness" /></label>
+      <label class="toggle-row"><span>तय दिन नियम (Fixed Day) चालू करें</span><input type="checkbox" id="optShowFixedDay" /></label>
+      <label class="toggle-row" style="background:#eff6ff; border-color:#bfdbfe;"><span>Member को तय दिन के अलावा तारीख लगाने से रोकें</span><input type="checkbox" id="setStrictDayLock" /></label>
+
+      <button class="btn btn-navy" style="width:100%; margin:8px 0 12px;" onclick="saveSettings()">सेटिंग्स सेव करें</button>
     </div>
 
     <div style="font-size:12px; font-weight:800; color:var(--navy); margin-bottom:6px;">📝 हाल के बदलाव (Change Log):</div>
@@ -708,7 +725,18 @@
   var auth = firebase.auth();
   var db = firebase.database();
 
-  var currentUser = null, profileData = {}, settingsData = { seniorPin: '1234', juniorPin: '0000', strictDayLock: true }, subData = null;
+  var defaultSettings = {
+    seniorPin: '1234',
+    juniorPin: '0000',
+    strictDayLock: true,
+    showDayName: false,
+    showHistoryCopy: false,
+    showBulkShift: false,
+    showOppWitness: false,
+    showFixedDay: false
+  };
+
+  var currentUser = null, profileData = {}, settingsData = Object.assign({}, defaultSettings), subData = null;
   var holidays = {}, casesMap = {}, allCases = [], changeLogs = [];
   var currentRole = 'senior', isExpired = false, mainTab = 'daily', selectedCourt = 'ALL', summaryMode = 'all';
   var selectedDate = todayStr(0), selDays = [], activeHistCaseId = null;
@@ -733,6 +761,7 @@
     return new Date(parseInt(p[0],10), parseInt(p[1],10)-1, parseInt(p[2],10)).getDay();
   }
   function hindiWeekday(s) {
+    if (!settingsData.showDayName) return '';
     var idx = getDayIndex(s);
     return idx >= 0 ? hindiDays[idx] : '';
   }
@@ -757,19 +786,17 @@
     if (idx === -1) selDays.push(d); else selDays.splice(idx, 1);
     selDays.sort(); updateDayUI(); onNextDateChange();
   }
-  function applyDayPreset(arr){
-    if (currentRole !== 'senior') return;
-    selDays = arr.slice(); updateDayUI(); onNextDateChange();
-  }
   function updateDayUI(){
+    var enabled = !!settingsData.showFixedDay;
     var isMember = (currentRole !== 'senior');
+    document.getElementById('dayBox').classList.toggle('hidden', !enabled);
+    document.getElementById('autoJumpBtn').classList.toggle('hidden', !enabled || !selDays.length);
     document.getElementById('dayBox').classList.toggle('locked', isMember);
     document.querySelectorAll('[data-day]').forEach(function(el){
       el.classList.toggle('active', selDays.indexOf(parseInt(el.dataset.day,10)) !== -1);
       el.disabled = isMember;
     });
-    document.querySelectorAll('.preset-btn').forEach(function(el){ if (el.id !== 'autoJumpBtn') el.disabled = isMember; });
-    document.getElementById('dayPreview').textContent = selDays.length ? ('चयनित तय दिन: ' + formatDays(selDays)) : 'चयनित: सभी दिन (कोई पाबंदी नहीं)';
+    document.getElementById('dayPreview').textContent = selDays.length ? ('चयनित तय दिन: ' + formatDays(selDays)) : 'चयनित: कोई नहीं';
   }
   function jumpToNextFixedDay(){
     var base = document.getElementById('fNextDate').value || document.getElementById('fDate').value || todayStr(0);
@@ -791,8 +818,15 @@
     if (!val) { h.classList.add('hidden'); return; }
     var idx = getDayIndex(val);
     h.classList.remove('hidden','ok','warn');
-    if (idx === 0) { h.classList.add('warn'); h.textContent = '⚠️ रविवार (Sunday) पड़ रहा है!'; }
-    else { h.classList.add('ok'); h.textContent = '✓ दिन: ' + hindiDays[idx]; }
+    if (idx === 0) {
+      h.classList.add('warn');
+      h.textContent = '⚠️ रविवार (Sunday) पड़ रहा है!';
+    } else if (settingsData.showDayName) {
+      h.classList.add('ok');
+      h.textContent = '✓ दिन: ' + hindiDays[idx];
+    } else {
+      h.classList.add('hidden');
+    }
   }
   function onNextDateChange(){
     var val = document.getElementById('fNextDate').value;
@@ -803,12 +837,14 @@
     if (dIdx === 0) {
       hint.classList.add('warn');
       hint.textContent = '⚠️ रविवार (Sunday) चुना गया है!';
-    } else if (selDays.length > 0 && selDays.indexOf(dIdx) === -1) {
+    } else if (settingsData.showFixedDay && selDays.length > 0 && selDays.indexOf(dIdx) === -1) {
       hint.classList.add('warn');
       hint.textContent = '⚠️ तय दिन (' + formatDays(selDays) + ') से अलग! आपने ' + hindiDays[dIdx] + ' चुना है।';
-    } else {
+    } else if (settingsData.showDayName) {
       hint.classList.add('ok');
-      hint.textContent = '✓ दिन: ' + hindiDays[dIdx] + (selDays.length ? ' (तय दिन से मेल खाता है)' : '');
+      hint.textContent = '✓ दिन: ' + hindiDays[dIdx];
+    } else {
+      hint.classList.add('hidden');
     }
     var curD = document.getElementById('fDate').value;
     if (curD && !document.getElementById('fBackDate').value) {
@@ -835,15 +871,58 @@
     } else h.classList.add('hidden');
   }
 
-  /* Auth */
-  function showAuthErr(m){ var e = document.getElementById('authErr'); e.textContent = m; e.classList.remove('hidden'); }
+  /* Auth & Forgot Password */
+  function showAuthErr(m){
+    document.getElementById('authOk').classList.add('hidden');
+    var e = document.getElementById('authErr'); e.textContent = m; e.classList.remove('hidden');
+  }
+  function showAuthOk(m){
+    document.getElementById('authErr').classList.add('hidden');
+    var e = document.getElementById('authOk'); e.textContent = m; e.classList.remove('hidden');
+  }
   function switchAuthTab(t){
     document.getElementById('authErr').classList.add('hidden');
+    document.getElementById('authOk').classList.add('hidden');
     document.getElementById('tabLogin').classList.toggle('active', t==='login');
     document.getElementById('tabSignup').classList.toggle('active', t==='signup');
     document.getElementById('loginForm').classList.toggle('hidden', t!=='login');
     document.getElementById('signupForm').classList.toggle('hidden', t!=='signup');
   }
+  function openForgotModal(){
+    document.getElementById('fpPhone').value = document.getElementById('loginPhone').value || '';
+    document.getElementById('fpPin').value = '';
+    document.getElementById('fpNewPass').value = '';
+    document.getElementById('forgotModal').classList.remove('hidden');
+  }
+  function handleResetPassword(){
+    var phone = document.getElementById('fpPhone').value.replace(/\D/g,'');
+    var pin = document.getElementById('fpPin').value.trim();
+    var newPass = document.getElementById('fpNewPass').value;
+    if (phone.length !== 10) return alert('10 अंकों का सही मोबाइल नंबर डालें।');
+    if (newPass.length < 6) return alert('नया पासवर्ड कम से कम 6 अक्षरों का रखें।');
+    var btn = document.getElementById('fpBtn'); btn.disabled = true; btn.textContent = 'Verifying...';
+    db.ref('phoneToEmail/'+phone).once('value').then(function(snap){
+      if (!snap.exists() || !snap.val().uid) throw new Error('यह मोबाइल नंबर दर्ज नहीं है।');
+      var uid = snap.val().uid;
+      return db.ref('chambers/'+uid+'/settings/seniorPin').once('value').then(function(pSnap){
+        var expPin = pSnap.val() || '1234';
+        if (pin !== expPin) throw new Error('Admin PIN सही नहीं है।');
+        return db.ref('chambers/'+uid+'/passwordResetRequests').push({
+          requestedAt: Date.now(),
+          newPassword: newPass,
+          status: 'pending'
+        });
+      });
+    }).then(function(){
+      btn.disabled = false; btn.textContent = 'Password Reset Request';
+      closeModal('forgotModal');
+      showAuthOk('Reset अनुरोध दर्ज हो गया है। Login करने के लिए यदि पुराना पासवर्ड याद न आए तो Chamber Admin/Support से संपर्क करें।');
+    }).catch(function(err){
+      btn.disabled = false; btn.textContent = 'Password Reset Request';
+      alert(err.message || 'Reset पूरा नहीं हो सका।');
+    });
+  }
+
   function handleSignup(e){
     e.preventDefault();
     var phone = document.getElementById('regPhone').value.replace(/\D/g,'');
@@ -858,11 +937,10 @@
         advocateName: document.getElementById('regAdv').value.trim(),
         phone: phone, email: email, createdAt: Date.now()
       };
-      u['chambers/'+cred.user.uid+'/settings'] = {
+      u['chambers/'+cred.user.uid+'/settings'] = Object.assign({}, defaultSettings, {
         seniorPin: document.getElementById('regSeniorPin').value.trim() || '1234',
-        juniorPin: document.getElementById('regJuniorPin').value.trim() || '0000',
-        strictDayLock: true
-      };
+        juniorPin: document.getElementById('regJuniorPin').value.trim() || '0000'
+      });
       return db.ref().update(u);
     }).catch(function(err){ showAuthErr(err.message); btn.disabled = false; btn.textContent = 'Create Free Account'; });
   }
@@ -915,7 +993,7 @@
     db.ref('chambers/'+uid).on('value', function(snap){
       var data = snap.val() || {};
       profileData = data.profile || {};
-      settingsData = Object.assign({ seniorPin: '1234', juniorPin: '0000', strictDayLock: true }, data.settings || {});
+      settingsData = Object.assign({}, defaultSettings, data.settings || {});
       subData = data.subscription || null;
       holidays = data.holidays || {};
       casesMap = {}; allCases = [];
@@ -1018,8 +1096,15 @@
   }
 
   function renderAll(){
+    var wd = hindiWeekday(selectedDate);
+    var datePart = fmtDate(selectedDate) + (wd ? ' (' + wd + ')' : '');
     var advPart = profileData.advocateName ? (' • ' + profileData.advocateName) : '';
-    document.getElementById('hdrDateLine').textContent = fmtDate(selectedDate) + ' (' + hindiWeekday(selectedDate) + ')' + advPart;
+    document.getElementById('hdrDateLine').textContent = datePart + advPart;
+
+    var showBulk = !!(currentRole === 'senior' && settingsData.showBulkShift);
+    document.getElementById('bulkShiftBtn').classList.toggle('hidden', !showBulk);
+    document.getElementById('sumCopyBtn').classList.toggle('hidden', !settingsData.showHistoryCopy);
+
     document.getElementById('totalCasesCnt').textContent = allCases.length;
     var pend = getPendingItems();
     document.getElementById('pendingCnt').textContent = pend.length;
@@ -1059,7 +1144,7 @@
     var cleanPhone = (c.clientPhone || '').replace(/\D/g,'');
     var waMsg = 'नमस्ते, आपके केस ' + c.caseNo + ' (' + c.partyName + ') की पेशी ' + (ent.nextDate ? fmtDate(ent.nextDate) + ' को ' : '') + court + ' में नियत है।';
 
-    var dayChip = c.fixedDays.length
+    var dayChip = (settingsData.showFixedDay && c.fixedDays.length)
       ? '<span class="chip day-fix">📌 तय दिन: ' + formatDays(c.fixedDays) + '</span>' : '';
 
     var osChip = '';
@@ -1079,11 +1164,13 @@
       ent.nextStepNote ? '<b>अगला काम:</b> ' + esc(ent.nextStepNote) : '',
       c.draftingNote ? '<b>✍️ लिखवाना:</b> ' + esc(c.draftingNote) : '',
       c.extraWorkNote ? '<b>📌 अतिरिक्त कार्य:</b> ' + esc(c.extraWorkNote) : '',
-      c.oppCounsel ? '<b>विपक्षी अधिवक्ता:</b> ' + esc(c.oppCounsel) + (c.oppPhone ? ' ('+esc(c.oppPhone)+')' : '') : '',
-      c.witnessName ? '<b>गवाह:</b> ' + esc(c.witnessName) + (c.witnessPhone ? ' ('+esc(c.witnessPhone)+')' : '') : ''
+      (settingsData.showOppWitness && c.oppCounsel) ? '<b>विपक्षी वकील:</b> ' + esc(c.oppCounsel) + (c.oppPhone ? ' ('+esc(c.oppPhone)+')' : '') : '',
+      (settingsData.showOppWitness && c.witnessName) ? '<b>गवाह:</b> ' + esc(c.witnessName) + (c.witnessPhone ? ' ('+esc(c.witnessPhone)+')' : '') : ''
     ].filter(Boolean).join(' &nbsp;|&nbsp; ');
 
-    return '<div class="case-item'+(c.isTI ? ' ti-case' : '')+(basta ? ' basta-done' : '')+'">' +
+    var showHC = !!settingsData.showHistoryCopy;
+
+    return '<div class="case-item'+(basta ? ' basta-done' : '')+'">' +
       '<div class="case-hdr-row">' +
         '<div class="case-title">' + idx + '. ' + esc(c.partyName) + '</div>' +
         '<div class="right-badges">' +
@@ -1099,15 +1186,15 @@
         (ent.nextDate ? '<span class="chip next-tag">➡️ अगली: ' + fmtDate(ent.nextDate) + '</span>' : '<span class="chip warn-tag">अगली तारीख नहीं</span>') +
         dayChip + osChip +
         (c.fileLocation ? '<span class="chip loc-tag">📁 ' + esc(c.fileLocation) + '</span>' : '') +
-        '<span class="chip hist-tag" onclick="openHistory(\''+c.id+'\')">📜 ' + totalD + ' तारीख</span>' +
+        (showHC ? '<span class="chip hist-tag" onclick="openHistory(\''+c.id+'\')">📜 ' + totalD + ' तारीख</span>' : '') +
       '</div>' +
       (extraNotes ? '<div class="case-note">' + extraNotes + '</div>' : '') +
       (currentRole === 'senior' && c.privateNote ? '<div class="private-note">🔒 <b>गोपनीय:</b> ' + esc(c.privateNote) + '</div>' : '') +
       '<div class="case-btns">' +
         (!isExpired ? '<button class="cbtn btn-navy" onclick="openCaseModal(\''+c.id+'\',\''+(viewDate || c.currentDate)+'\')">📅 तारीख / अपडेट</button>' : '') +
         (!isExpired ? '<button class="cbtn btn-purple" onclick="openTransfer(\''+c.id+'\')">🏛️ कोर्ट ट्रांसफर</button>' : '') +
-        '<button class="cbtn btn-gray" onclick="openHistory(\''+c.id+'\')">📜 इतिहास</button>' +
-        '<button class="cbtn btn-gray" onclick="copyCaseDetail(\''+c.id+'\',\''+(viewDate || c.currentDate)+'\')">📋 कॉपी</button>' +
+        (showHC ? '<button class="cbtn btn-gray" onclick="openHistory(\''+c.id+'\')">📜 इतिहास</button>' : '') +
+        (showHC ? '<button class="cbtn btn-gray" onclick="copyCaseDetail(\''+c.id+'\',\''+(viewDate || c.currentDate)+'\')">📋 कॉपी</button>' : '') +
         (cleanPhone ? '<a class="cbtn btn-gray" href="tel:'+cleanPhone+'">📞 कॉल</a>' : '') +
         (cleanPhone ? '<a class="cbtn btn-green" target="_blank" href="https://wa.me/91'+cleanPhone+'?text='+encodeURIComponent(waMsg)+'">💬 क्लाइंट</a>' : '') +
         (viewDate ? '<label class="basta-lbl"><input type="checkbox" '+(basta?'checked':'')+' onchange="toggleBasta(\''+c.id+'\',\''+viewDate+'\',this.checked)" /> बस्ते में रख ली</label>' : '') +
@@ -1164,7 +1251,7 @@
     } else {
       sumBox.innerHTML = sumItems.map(function(c){
         var cn = (c.entries[selectedDate] && c.entries[selectedDate].courtName) || c.courtName || '';
-        var tags = [c.isTI ? '<b style="color:var(--red);">🔴 TI</b>' : '', c.draftingNote ? '✍️ '+esc(c.draftingNote) : ''].filter(Boolean).join(' | ');
+        var tags = [c.isTI ? '<b style="color:var(--red);">TI</b>' : '', c.draftingNote ? '✍️ '+esc(c.draftingNote) : ''].filter(Boolean).join(' | ');
         return '<div class="summary-item">• <b>' + esc(c.partyName) + '</b>' + (cn ? ' ('+esc(cn)+')' : '') + (tags ? ': ' + tags : '') + '</div>';
       }).join('');
     }
@@ -1275,7 +1362,6 @@
       document.getElementById('fCaseNo').value = c.caseNo || '';
       document.getElementById('fSide').value = c.side || '';
       document.getElementById('fCaseType').value = c.caseType || '';
-      document.getElementById('fFilingDate').value = c.filingDate || '';
       document.getElementById('fParty').value = c.partyName || '';
       document.getElementById('fOppCounsel').value = c.oppCounsel || '';
       document.getElementById('fOppPhone').value = c.oppPhone || '';
@@ -1301,7 +1387,6 @@
       document.getElementById('fPrivateNote').value = c.privateNote || '';
     } else {
       document.getElementById('fDate').value = selectedDate;
-      document.getElementById('fFilingDate').value = selectedDate;
       ['fBackDate','fCourt','fCaseNo','fParty','fOppCounsel','fOppPhone','fWitnessName','fWitnessPhone','fNextDate','fNextStepNote','fStage','fRemark','fDayExtraNote','fLocation','fPhone','fDisposedDate','fDisposedReason','fOsDate','fOsNote','fDraft','fExtraWork','fArgs','fPrivateNote'].forEach(function(x){ document.getElementById(x).value = ''; });
       document.getElementById('fSide').value = '';
       document.getElementById('fCaseType').value = '';
@@ -1309,6 +1394,7 @@
       selDays = [];
       document.getElementById('fStatus').value = 'Active';
     }
+    document.getElementById('oppWitnessSection').classList.toggle('hidden', !settingsData.showOppWitness);
     document.getElementById('fCaseNo').disabled = (isEdit && isMember);
     document.getElementById('fParty').disabled = (isEdit && isMember);
     document.getElementById('privateNoteField').classList.toggle('hidden', isMember);
@@ -1333,7 +1419,7 @@
     var existing = id ? casesMap[id] : null;
     var finalDays = (existing && currentRole !== 'senior') ? (existing.fixedDays || []) : selDays.slice();
 
-    if (nextD && finalDays.length > 0) {
+    if (nextD && settingsData.showFixedDay && finalDays.length > 0) {
       var nIdx = getDayIndex(nextD);
       if (finalDays.indexOf(nIdx) === -1) {
         if (currentRole !== 'senior' && settingsData.strictDayLock !== false) {
@@ -1380,11 +1466,10 @@
       partyName: partyVal,
       side: document.getElementById('fSide').value,
       caseType: document.getElementById('fCaseType').value,
-      filingDate: existing && existing.filingDate ? existing.filingDate : (document.getElementById('fFilingDate').value || d),
-      oppCounsel: document.getElementById('fOppCounsel').value.trim(),
-      oppPhone: document.getElementById('fOppPhone').value.trim(),
-      witnessName: document.getElementById('fWitnessName').value.trim(),
-      witnessPhone: document.getElementById('fWitnessPhone').value.trim(),
+      oppCounsel: existing ? (existing.oppCounsel || '') : document.getElementById('fOppCounsel').value.trim(),
+      oppPhone: existing ? (existing.oppPhone || '') : document.getElementById('fOppPhone').value.trim(),
+      witnessName: existing ? (existing.witnessName || '') : document.getElementById('fWitnessName').value.trim(),
+      witnessPhone: existing ? (existing.witnessPhone || '') : document.getElementById('fWitnessPhone').value.trim(),
       courtName: court,
       backDate: nextD ? shortDM(d) : backD,
       currentDate: sortedDates[sortedDates.length-1] || d,
@@ -1404,6 +1489,13 @@
       inBasta: existing && existing.inBasta ? existing.inBasta : {},
       updatedAt: Date.now()
     };
+
+    if (settingsData.showOppWitness) {
+      payload.oppCounsel = document.getElementById('fOppCounsel').value.trim();
+      payload.oppPhone = document.getElementById('fOppPhone').value.trim();
+      payload.witnessName = document.getElementById('fWitnessName').value.trim();
+      payload.witnessPhone = document.getElementById('fWitnessPhone').value.trim();
+    }
 
     var osChanged = !existing || newOsDate !== (existing.orderSheetDate||'') || newOsNote !== (existing.orderSheetNote||'');
     if (existing && currentRole !== 'senior' && osChanged) {
@@ -1454,15 +1546,15 @@
     activeHistCaseId = id;
     document.getElementById('histTitle').textContent = '📜 ' + c.caseNo + ' — ' + c.partyName;
     document.getElementById('histMeta').innerHTML = 'कुल तारीखें लगीं: <b style="color:var(--navy); font-size:14px;">' + c.allDates.length + '</b>' +
-      (c.filingDate ? ' &nbsp;|&nbsp; पहली तारीख: <b>' + fmtDate(c.filingDate) + '</b>' : '') +
       (c.fixedDays.length ? ' &nbsp;|&nbsp; तय दिन: <b>' + formatDays(c.fixedDays) + '</b>' : '') +
       (c.argumentsNote ? '<div style="margin-top:6px; background:#eff6ff; padding:6px 8px; border-radius:6px; color:#1e3a8a;"><b>⚖️ बहस/जिरह:</b> ' + esc(c.argumentsNote) + '</div>' : '');
     var datesDesc = c.allDates.slice().reverse();
     document.getElementById('histBody').innerHTML = datesDesc.map(function(d, idx){
       var e = c.entries[d];
       var num = c.allDates.length - idx;
+      var wd = hindiWeekday(d);
       return '<div class="hist-item" onclick="closeModal(\'histModal\'); switchMainTab(\'daily\'); setSelectedDate(\''+d+'\');">' +
-        '<div class="hist-date"><span>#'+num+' &nbsp; 📅 '+fmtDate(d)+' ('+hindiWeekday(d)+')</span><span style="color:var(--purple);">'+esc(e.courtName || c.courtName)+'</span></div>' +
+        '<div class="hist-date"><span>#'+num+' &nbsp; 📅 '+fmtDate(d)+(wd?' ('+wd+')':'')+'</span><span style="color:var(--purple);">'+esc(e.courtName || c.courtName)+'</span></div>' +
         (e.backDate ? '<div>बैक डेट: '+esc(e.backDate)+'</div>' : '') +
         (e.stage ? '<div><b>स्टेज / आदेश:</b> '+esc(e.stage)+'</div>' : '') +
         (e.remark ? '<div><b>रिमार्क:</b> '+esc(e.remark)+'</div>' : '') +
@@ -1600,6 +1692,11 @@
     document.getElementById('setAdvInput').value = profileData.advocateName || '';
     document.getElementById('setSeniorPin').value = settingsData.seniorPin || '1234';
     document.getElementById('setJuniorPin').value = settingsData.juniorPin || '0000';
+    document.getElementById('optShowDayName').checked = !!settingsData.showDayName;
+    document.getElementById('optShowHistoryCopy').checked = !!settingsData.showHistoryCopy;
+    document.getElementById('optShowBulkShift').checked = !!settingsData.showBulkShift;
+    document.getElementById('optShowOppWitness').checked = !!settingsData.showOppWitness;
+    document.getElementById('optShowFixedDay').checked = !!settingsData.showFixedDay;
     document.getElementById('setStrictDayLock').checked = (settingsData.strictDayLock !== false);
 
     document.getElementById('changeLogBox').innerHTML = changeLogs.length
@@ -1617,10 +1714,19 @@
     if (s.length !== 4 || j.length !== 4) return alert('PIN 4 अंकों का होना चाहिए।');
     var chName = document.getElementById('setChamberInput').value.trim() || 'दैनिक कोर्ट डायरी';
     var advName = document.getElementById('setAdvInput').value.trim();
-    var strict = document.getElementById('setStrictDayLock').checked;
+    var nextSettings = {
+      seniorPin: s,
+      juniorPin: j,
+      showDayName: document.getElementById('optShowDayName').checked,
+      showHistoryCopy: document.getElementById('optShowHistoryCopy').checked,
+      showBulkShift: document.getElementById('optShowBulkShift').checked,
+      showOppWitness: document.getElementById('optShowOppWitness').checked,
+      showFixedDay: document.getElementById('optShowFixedDay').checked,
+      strictDayLock: document.getElementById('setStrictDayLock').checked
+    };
     Promise.all([
       db.ref('chambers/'+currentUser.uid+'/profile').update({ chamberName: chName, advocateName: advName }),
-      db.ref('chambers/'+currentUser.uid+'/settings').update({ seniorPin: s, juniorPin: j, strictDayLock: strict })
+      db.ref('chambers/'+currentUser.uid+'/settings').update(nextSettings)
     ]).then(function(){ alert('सेटिंग्स सेव हो गईं!'); closeModal('settingsModal'); });
   }
 
@@ -1634,12 +1740,17 @@
       if (!groups[cn]) groups[cn] = [];
       groups[cn].push(c);
     });
-    var lines = ['*⚖️ ' + (profileData.chamberName || 'दैनिक कोर्ट डायरी') + '*' + (profileData.advocateName ? ' ('+profileData.advocateName+')' : ''), '*📅 ' + fmtDate(selectedDate) + ' (' + hindiWeekday(selectedDate) + ')*', ''];
+    var wd = hindiWeekday(selectedDate);
+    var lines = [
+      '*⚖️ ' + (profileData.chamberName || 'दैनिक कोर्ट डायरी') + '*' + (profileData.advocateName ? ' ('+profileData.advocateName+')' : ''),
+      '*📅 ' + fmtDate(selectedDate) + (wd ? ' (' + wd + ')' : '') + '*',
+      ''
+    ];
     Object.keys(groups).sort().forEach(function(cn){
       lines.push('*🏛️ ' + cn + ' (' + groups[cn].length + ')*');
       groups[cn].forEach(function(c, i){
         var e = c.entries[selectedDate];
-        lines.push((i+1) + '. *' + c.partyName + '* (' + c.caseNo + ')' + (e.backDate ? ' [Back: '+e.backDate+']' : '') + (c.isTI ? ' ⭐TI' : ''));
+        lines.push((i+1) + '. *' + c.partyName + '* (' + c.caseNo + ')' + (e.backDate ? ' [Back: '+e.backDate+']' : '') + (c.isTI ? ' [TI]' : ''));
         if (e.stage) lines.push('   स्टेज: ' + e.stage);
         if (e.nextDate) lines.push('   अगली: ' + fmtDate(e.nextDate));
         if (c.fileLocation) lines.push('   फाइल: ' + c.fileLocation);
@@ -1655,9 +1766,10 @@
       var cn = (c.entries[selectedDate].courtName || c.courtName || 'अन्य कोर्ट').trim();
       return selectedCourt === 'ALL' || cn === selectedCourt;
     });
+    var wd = hindiWeekday(selectedDate);
     document.getElementById('psTitle').textContent = (profileData.chamberName || 'दैनिक कोर्ट डायरी') + ' — दैनिक कोर्ट पेशी लिस्ट (CAUSE LIST)';
     document.getElementById('psAdvLine').textContent = (profileData.advocateName ? 'अधिवक्ता: ' + profileData.advocateName + '  |  ' : '') + (selectedCourt !== 'ALL' ? 'कोर्ट: ' + selectedCourt : 'सभी कोर्ट');
-    document.getElementById('psRightLine').innerHTML = '<b>दिनांक:</b> ' + fmtDate(selectedDate) + ' (' + hindiWeekday(selectedDate) + ')<br/><b>कुल:</b> ' + dayCases.length;
+    document.getElementById('psRightLine').innerHTML = '<b>दिनांक:</b> ' + fmtDate(selectedDate) + (wd ? ' (' + wd + ')' : '') + '<br/><b>कुल:</b> ' + dayCases.length;
 
     var rows = [];
     var groups = {};
