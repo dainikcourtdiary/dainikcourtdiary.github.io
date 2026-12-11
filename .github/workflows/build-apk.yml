@@ -133,7 +133,7 @@ jobs:
                   <item name="colorPrimaryDark">#091529</item>
                   <item name="colorAccent">#e67e22</item>
               </style>
-          </style>
+          </resources>
           EOF
 
           cat <<'EOF' > android-app/app/src/main/AndroidManifest.xml
