@@ -16,6 +16,9 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Set up JDK 17
         uses: actions/setup-java@v6
         with:
@@ -37,6 +40,12 @@ jobs:
           mkdir -p android-app/app/src/main/java/com/dainikcourtdiary/app
           mkdir -p android-app/app/src/main/res/values
           mkdir -p android-app/app/src/main/res/xml
+
+          for d in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+            mkdir -p "android-app/app/src/main/res/$d"
+            cp icon.png "android-app/app/src/main/res/$d/ic_launcher.png"
+            cp icon.png "android-app/app/src/main/res/$d/ic_launcher_round.png"
+          done
 
           echo "sdk.dir=${ANDROID_HOME}" > android-app/local.properties
 
@@ -144,8 +153,10 @@ jobs:
 
               <application
                   android:allowBackup="true"
+                  android:icon="@mipmap/ic_launcher"
                   android:label="@string/app_name"
                   android:networkSecurityConfig="@xml/network_security_config"
+                  android:roundIcon="@mipmap/ic_launcher_round"
                   android:supportsRtl="true"
                   android:theme="@style/Theme.CourtDiary"
                   android:usesCleartextTraffic="false">
